@@ -19,7 +19,7 @@ const MIME_TYPES = {
 
 function resolveFile(reqUrl) {
   const cleanUrl = decodeURIComponent((reqUrl || '/').split('?')[0]);
-  const relPath = cleanUrl === '/' ? 'tools/extension/extension.html' : cleanUrl.replace(/^\/+/, '');
+  const relPath = cleanUrl === '/' ? 'tools/bynder/bynder.html' : cleanUrl.replace(/^\/+/, '');
   const resolved = path.resolve(ROOT, relPath);
   if (resolved !== ROOT && !resolved.startsWith(`${ROOT}${path.sep}`)) return null;
   if (!fs.existsSync(resolved) || fs.statSync(resolved).isDirectory()) return null;
@@ -51,7 +51,7 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`Serving EW Extension Starter at http://localhost:${PORT}`);
-  console.log(`  Standalone demo : http://localhost:${PORT}/tools/extension/extension.html?demo=1`);
-  console.log(`  EW ?ref=local   : http://localhost:${PORT}/tools/extension/extension.html`);
+  console.log(`Serving ew-bynder at http://localhost:${PORT}`);
+  console.log(`  Standalone demo : http://localhost:${PORT}/tools/bynder/bynder.html?demo=1`);
+  console.log(`  EW ?ref=local   : http://localhost:${PORT}/tools/bynder/bynder.html`);
 });

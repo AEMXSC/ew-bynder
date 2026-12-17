@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400" role="img" aria-label="Garden villa with private pool">
+<title>Garden villa with private pool</title>
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3f2"/><stop offset="1" stop-color="#e8f6fb"/></linearGradient></defs>
+<rect width="600" height="400" fill="url(#sky)"/><rect y="230" width="600" height="170" fill="#7fb878"/>
+<path d="M180 130 l140 -60 l140 60z" fill="#a0603f"/><rect x="200" y="130" width="240" height="110" fill="#fbf6ee"/>
+<rect x="240" y="160" width="50" height="80" fill="#6f4a33"/><rect x="330" y="160" width="80" height="50" fill="#bfe3f2"/>
+<rect x="210" y="270" width="220" height="60" rx="10" fill="#4fc3dc"/><rect x="210" y="270" width="220" height="6" fill="#e9fbff"/>
+<g transform="translate(110 300) scale(1)" fill="#1f4d3a"><path d="M-3 0 q6 -60 12 -120 h4 q-4 60 -8 120z"/><path d="M10 -120 q-40 -10 -70 15 q35 -20 70 -10z"/><path d="M10 -120 q40 -15 70 10 q-35 -15 -70 -5z"/><path d="M10 -120 q-15 -35 -50 -40 q30 10 50 45z"/><path d="M10 -120 q20 -35 55 -35 q-35 10 -55 40z"/></g><g transform="translate(520 300) scale(1.15)" fill="#1f4d3a"><path d="M-3 0 q6 -60 12 -120 h4 q-4 60 -8 120z"/><path d="M10 -120 q-40 -10 -70 15 q35 -20 70 -10z"/><path d="M10 -120 q40 -15 70 10 q-35 -15 -70 -5z"/><path d="M10 -120 q-15 -35 -50 -40 q30 10 50 45z"/><path d="M10 -120 q20 -35 55 -35 q-35 10 -55 40z"/></g><g fill="#4f8f4a"><circle cx="40" cy="320" r="40"/><circle cx="580" cy="330" r="40"/></g>
+</svg>

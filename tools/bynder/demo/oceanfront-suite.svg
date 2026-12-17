@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400" role="img" aria-label="Oceanfront suite at golden hour">
+<title>Oceanfront suite at golden hour</title>
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c27a"/><stop offset="1" stop-color="#f19a6b"/></linearGradient><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b7ea1"/><stop offset="1" stop-color="#1f4e6e"/></linearGradient></defs>
+<rect width="600" height="400" fill="url(#sky)"/><rect y="250" width="600" height="150" fill="url(#sea)"/><circle cx="430" cy="245" r="40" fill="#ffe2a8"/><path d="M0 280 q75 -10 150 0 t150 0 t150 0 t150 0" fill="none" stroke="#fff" stroke-width="3" opacity="0.5"/><path d="M0 320 q75 -10 150 0 t150 0 t150 0 t150 0" fill="none" stroke="#fff" stroke-width="3" opacity="0.3"/>
+<rect x="0" y="0" width="140" height="400" fill="#efe6da"/><rect x="460" y="0" width="140" height="400" fill="#efe6da"/>
+<rect x="140" y="0" width="320" height="20" fill="#e4d8c8"/><rect x="0" y="300" width="600" height="100" fill="#d9c7b0"/>
+<rect x="20" y="270" width="230" height="70" rx="8" fill="#ffffff"/><rect x="20" y="250" width="230" height="28" rx="8" fill="#f4efe8"/>
+<rect x="30" y="236" width="70" height="26" rx="10" fill="#fff"/><rect x="110" y="236" width="70" height="26" rx="10" fill="#fff"/>
+<path d="M140 220 h320 v8 h-320z" fill="#7a6a58"/><path d="M150 228 v72 M190 228 v72 M230 228 v72 M270 228 v72 M310 228 v72 M350 228 v72 M390 228 v72 M430 228 v72" stroke="#7a6a58" stroke-width="3"/>
+</svg>

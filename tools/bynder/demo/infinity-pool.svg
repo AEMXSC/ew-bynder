@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400" role="img" aria-label="Infinity pool over the bay">
+<title>Infinity pool over the bay</title>
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd4f0"/><stop offset="1" stop-color="#d8f0fa"/></linearGradient><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8fb4"/><stop offset="1" stop-color="#1b6f92"/></linearGradient></defs>
+<rect width="600" height="400" fill="url(#sky)"/><rect y="200" width="600" height="200" fill="url(#sea)"/><path d="M380 200 q60 -40 120 -30 q50 -10 100 20 v10 h-220z" fill="#5c8f6e"/>
+<linearGradient id="pool" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fd0e0"/><stop offset="1" stop-color="#2aa8c4"/></linearGradient><rect x="0" y="250" width="600" height="80" fill="url(#pool)"/><rect x="0" y="248" width="600" height="4" fill="#e9fbff"/>
+<rect y="330" width="600" height="70" fill="#efe6d8"/>
+<g fill="#ffffff"><path d="M60 350 l90 0 l-10 -22 l-70 0z"/><path d="M200 350 l90 0 l-10 -22 l-70 0z"/></g>
+<g transform="translate(520 330) scale(1.1)" fill="#1f4d3a"><path d="M-3 0 q6 -60 12 -120 h4 q-4 60 -8 120z"/><path d="M10 -120 q-40 -10 -70 15 q35 -20 70 -10z"/><path d="M10 -120 q40 -15 70 10 q-35 -15 -70 -5z"/><path d="M10 -120 q-15 -35 -50 -40 q30 10 50 45z"/><path d="M10 -120 q20 -35 55 -35 q-35 10 -55 40z"/></g>
+</svg>

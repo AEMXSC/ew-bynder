@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400" role="img" aria-label="Spa treatment room">
+<title>Spa treatment room</title>
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe4d6"/><stop offset="1" stop-color="#dccab4"/></linearGradient></defs>
+<rect width="600" height="400" fill="url(#sky)"/><rect y="290" width="600" height="110" fill="#b89f84"/>
+<rect x="390" y="60" width="140" height="170" rx="6" fill="#f8f1e6"/><path d="M460 60 v170 M390 145 h140" stroke="#c9b59c" stroke-width="4"/>
+<ellipse cx="300" cy="300" rx="190" ry="14" fill="#9c8468" opacity="0.6"/>
+<rect x="140" y="230" width="320" height="34" rx="14" fill="#ffffff"/><rect x="160" y="264" width="12" height="40" fill="#8b7158"/><rect x="428" y="264" width="12" height="40" fill="#8b7158"/>
+<rect x="160" y="216" width="90" height="20" rx="8" fill="#e8ded2"/>
+<g fill="#ffffff"><rect x="60" y="250" width="50" height="14" rx="4"/><rect x="62" y="236" width="46" height="14" rx="4"/></g>
+<circle cx="520" cy="270" r="10" fill="#ffd18a"/><rect x="510" y="270" width="20" height="22" fill="#f4efe8"/>
+<g transform="translate(80 220) scale(0.6)" fill="#5f7f5a"><path d="M-3 0 q6 -60 12 -120 h4 q-4 60 -8 120z"/><path d="M10 -120 q-40 -10 -70 15 q35 -20 70 -10z"/><path d="M10 -120 q40 -15 70 10 q-35 -15 -70 -5z"/><path d="M10 -120 q-15 -35 -50 -40 q30 10 50 45z"/><path d="M10 -120 q20 -35 55 -35 q-35 10 -55 40z"/></g>
+</svg>
