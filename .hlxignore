@@ -1,0 +1,8 @@
+test/
+scripts/
+docs/
+skills/
+package.json
+package-lock.json
+AGENTS.md
+CLAUDE.md

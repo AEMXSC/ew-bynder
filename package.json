@@ -1,0 +1,24 @@
+{
+  "name": "ew-extension-starter",
+  "version": "1.0.0",
+  "description": "Reusable starter kit and coding-agent guide for Adobe Experience Workspace right-rail extensions (DA SDK + nx2 Spectrum 2)",
+  "type": "module",
+  "private": true,
+  "license": "Apache-2.0",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "test": "node --test test/*.test.js",
+    "lint": "npm run lint:js && npm run lint:css",
+    "lint:js": "eslint --ext .js,.mjs tools/ test/ scripts/",
+    "lint:css": "stylelint \"tools/**/*.css\""
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@adobe/eslint-config-helix": "^2.0.9",
+    "eslint": "^8.57.1",
+    "stylelint": "^16.26.1",
+    "stylelint-config-standard": "^38.0.0"
+  }
+}
