@@ -473,9 +473,11 @@ body {
   gap: var(--s2-spacing-75);
 }
 
+/* The bundled S2 chevronleft-10 file draws a right-pointing chevron, so mirror it. */
 .ext-back .ext-icon {
   width: 10px;
   height: 10px;
+  transform: scaleX(-1);
 }
 
 .ext-back:focus-visible {
