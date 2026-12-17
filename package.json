@@ -1,7 +1,7 @@
 {
-  "name": "ew-extension-starter",
+  "name": "ew-bynder",
   "version": "1.0.0",
-  "description": "Reusable starter kit and coding-agent guide for Adobe Experience Workspace right-rail extensions (DA SDK + nx2 Spectrum 2)",
+  "description": "Bynder asset panel for Adobe Experience Workspace, built by Adobe on the Experience Workspace extension SDK (DA SDK + nx2 Spectrum 2)",
   "type": "module",
   "private": true,
   "license": "Apache-2.0",
