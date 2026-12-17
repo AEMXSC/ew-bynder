@@ -19,7 +19,7 @@ Read the linked reference files in `docs/` as needed — do not invent undocumen
 
 ## Step 2: Scaffold Clean Module Separation
 
-Copy or adapt `tools/extension/` preserving small, focused ES modules (no bundler, no runtime npm dependencies):
+Copy or adapt `tools/extension/` from [AEMXSC/ew-extension-starter](https://github.com/AEMXSC/ew-extension-starter) (this repo's extension lives in `tools/bynder/`), preserving small, focused ES modules (no bundler, no runtime npm dependencies):
 
 | File | Responsibility |
 | --- | --- |

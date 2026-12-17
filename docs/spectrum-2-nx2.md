@@ -90,7 +90,7 @@ All `nx2` shared components look up `<svg><use href="${codeBase}/img/icons/s2-ic
   - `s2-icon-chevronleft-10-n.svg` (`nx-picker`)
   - `s2-icon-search-20-n.svg` and `s2-icon-close-20-n.svg` (`nx-search` and `nx-dialog`)
   - `s2-icon-more-20-n.svg` (`nx-menu` trigger / `nx-action-card`)
-- Every SVG file **must** define `id="icon"` on its `<g>` or `<symbol>` (matching `#icon` fragment). Note that raw `S2_Icon_*` exports in `da-nx` sometimes lack `id="icon"` — copy verified sprites from `tools/extension/img/icons/`.
+- Every SVG file **must** define `id="icon"` on its `<g>` or `<symbol>` (matching `#icon` fragment). Note that raw `S2_Icon_*` exports in `da-nx` sometimes lack `id="icon"` — copy verified sprites from `tools/bynder/img/icons/`.
 
 ## 7. Proven `nx2` Gotchas & Right-Rail UX Rules
 
