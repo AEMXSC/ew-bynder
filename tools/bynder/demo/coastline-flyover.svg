@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400" role="img" aria-label="Coastline flyover (video poster)">
-<title>Coastline flyover (video poster)</title>
-<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f8fb0"/><stop offset="1" stop-color="#58c6d8"/></linearGradient></defs>
-<rect width="600" height="400" fill="url(#sky)"/><path d="M0 0 h260 q-60 120 20 220 q60 90 -10 180 h-270z" fill="#f2e3c4"/><path d="M0 0 h200 q-50 120 10 220 q50 90 -20 180 h-190z" fill="#4f9a5c"/>
-<path d="M0 120 q75 -10 150 0 t150 0 t150 0 t150 0" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.5"/><path d="M0 220 q75 -10 150 0 t150 0 t150 0 t150 0" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.35"/>
-<circle cx="420" cy="200" r="46" fill="#000" opacity="0.35"/><path d="M405 175 v50 l42 -25z" fill="#ffffff"/>
-</svg>

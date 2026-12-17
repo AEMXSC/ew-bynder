@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400" role="img" aria-label="Sunset cocktails at the beach bar (video poster)">
-<title>Sunset cocktails at the beach bar (video poster)</title>
-<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a5a"/><stop offset="1" stop-color="#c2457a"/></linearGradient><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b3f7a"/><stop offset="1" stop-color="#3b2a5a"/></linearGradient></defs>
-<rect width="600" height="400" fill="url(#sky)"/><circle cx="420" cy="210" r="50" fill="#ffd39a"/><rect y="210" width="600" height="190" fill="url(#sea)"/><path d="M0 240 q75 -10 150 0 t150 0 t150 0 t150 0" fill="none" stroke="#ffd39a" stroke-width="3" opacity="0.5"/>
-<rect y="290" width="600" height="110" fill="#7a4a2e"/><rect y="282" width="600" height="12" fill="#5c361f"/>
-<g fill="#ffb347" opacity="0.9"><path d="M200 210 h60 l-30 40z"/><path d="M330 210 h60 l-30 40z"/></g>
-<g fill="#ffffff" opacity="0.8"><rect x="228" y="250" width="4" height="34"/><rect x="358" y="250" width="4" height="34"/><rect x="214" y="282" width="32" height="4"/><rect x="344" y="282" width="32" height="4"/></g>
-<circle cx="300" cy="160" r="46" fill="#000" opacity="0.35"/><path d="M285 135 v50 l42 -25z" fill="#ffffff"/>
-</svg>

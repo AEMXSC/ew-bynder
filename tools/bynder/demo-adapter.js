@@ -1,6 +1,6 @@
 /**
  * Demo mode (?demo=1): twelve sample assets shaped like Bynder's
- * /api/v4/media/ response, with placeholder images served from ./demo/.
+ * /api/v4/media/ response, with sample photos served from ./demo/.
  * Same search() contract as api.js, so the panel runs unchanged with no
  * Bynder portal, no token and no Experience Workspace sign-in.
  */
@@ -12,7 +12,7 @@ const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 function sample(file, {
   name, description, tags, type = 'image', width = 6000, height = 4000, limited = false,
 }) {
-  const id = `demo-${file.replace(/\.svg$/, '')}`;
+  const id = `demo-${file.replace(/\.jpg$/, '')}`;
   return {
     id,
     name,
@@ -30,30 +30,30 @@ function sample(file, {
 }
 
 export const DEMO_MEDIA = [
-  sample('oceanfront-suite.svg', {
+  sample('oceanfront-suite.jpg', {
     name: 'Oceanfront suite at golden hour',
     description: 'An oceanfront suite with an open balcony door, white linen bed and the sea at golden hour',
     tags: ['suite', 'ocean', 'rooms', 'sunset'],
   }),
-  sample('sunrise-yoga.svg', {
+  sample('sunrise-yoga.jpg', {
     name: 'Sunrise yoga on the beach',
     description: 'A guest holding a yoga pose on the sand as the sun rises over a calm sea',
     tags: ['wellness', 'beach', 'yoga', 'sunrise'],
     width: 5400,
     height: 3600,
   }),
-  sample('spa-treatment-room.svg', {
+  sample('spa-treatment-room.jpg', {
     name: 'Spa treatment room',
     description: 'A quiet spa treatment room with a massage table, folded towels and warm low lighting',
     tags: ['spa', 'wellness', 'interior'],
   }),
-  sample('rooftop-restaurant.svg', {
+  sample('rooftop-restaurant.jpg', {
     name: 'Rooftop restaurant terrace',
     description: 'Candlelit tables on a rooftop restaurant terrace with string lights overhead',
     tags: ['dining', 'rooftop', 'evening'],
     limited: true,
   }),
-  sample('city-skyline-dusk.svg', {
+  sample('city-skyline-dusk.jpg', {
     name: 'City skyline at dusk',
     description: 'A city skyline at dusk seen from a hotel balcony, with lit windows against a violet sky',
     tags: ['city', 'skyline', 'evening', 'views'],
@@ -61,34 +61,34 @@ export const DEMO_MEDIA = [
     height: 4050,
     limited: true,
   }),
-  sample('infinity-pool.svg', {
+  sample('infinity-pool.jpg', {
     name: 'Infinity pool over the bay',
     description: 'An infinity pool edge that meets the bay, with sun loungers and palm shade',
     tags: ['pool', 'ocean', 'leisure'],
   }),
-  sample('lobby-lounge.svg', {
+  sample('lobby-lounge.jpg', {
     name: 'Lobby lounge',
     description: 'A bright lobby lounge with low sofas, tall windows and potted palms',
     tags: ['lobby', 'interior', 'arrival'],
   }),
-  sample('breakfast-terrace.svg', {
+  sample('breakfast-terrace.jpg', {
     name: 'Breakfast on the terrace',
     description: 'Breakfast for two on a shaded terrace: coffee, fresh fruit and pastries overlooking the garden',
     tags: ['dining', 'breakfast', 'terrace'],
     width: 4000,
     height: 4000,
   }),
-  sample('garden-villa.svg', {
+  sample('garden-villa.jpg', {
     name: 'Garden villa with private pool',
     description: 'A garden villa with a private plunge pool surrounded by tropical planting',
     tags: ['villa', 'pool', 'rooms', 'garden'],
   }),
-  sample('poolside-cabanas.svg', {
+  sample('poolside-cabanas.jpg', {
     name: 'Poolside cabanas',
     description: 'A row of white poolside cabanas with striped cushions in midday sun',
     tags: ['pool', 'leisure', 'cabana'],
   }),
-  sample('coastline-flyover.svg', {
+  sample('coastline-flyover.jpg', {
     name: 'Coastline flyover (video)',
     description: 'Aerial view along the resort coastline with turquoise water and a curved white beach',
     tags: ['aerial', 'ocean', 'beach'],
@@ -96,7 +96,7 @@ export const DEMO_MEDIA = [
     width: 3840,
     height: 2160,
   }),
-  sample('sunset-cocktails.svg', {
+  sample('sunset-cocktails.jpg', {
     name: 'Sunset cocktails at the beach bar (video)',
     description: 'Two cocktails on a beach bar counter with the sun setting over the water behind them',
     tags: ['bar', 'beach', 'sunset', 'evening'],
