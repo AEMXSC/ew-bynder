@@ -4,13 +4,15 @@
  * panel. ?demo=1 swaps Bynder for sample assets; insert and drag still post
  * to the host when there is one.
  */
-import DA_SDK from 'https://da.live/nx/utils/sdk.js';
 import { setConfig } from 'https://da.live/nx2/scripts/nx.js';
 import { mountPanel } from './panel.js';
+import { loadSdk } from './sdk.js';
 import { browserStorage, panelStore } from './storage.js';
 import { CODE_BASE } from './ui.js';
 
-const SDK_TIMEOUT_MS = 2500;
+// Only used when framed. The structured content editor answers after loading the form and IMS,
+// measured at almost 4 s for a panel restored on reload, so allow well beyond that.
+const SDK_TIMEOUT_MS = 10000;
 const SHARED_COMPONENTS = [
   'search/search',
   'picker/picker',
@@ -30,7 +32,7 @@ async function connectSdk() {
   // Opened directly in a tab there is no host to answer, so don't wait for one.
   if (!framed()) return null;
   const timeout = new Promise((resolve) => { setTimeout(() => resolve(null), SDK_TIMEOUT_MS); });
-  return Promise.race([DA_SDK, timeout]).catch(() => null);
+  return Promise.race([loadSdk(), timeout]).catch(() => null);
 }
 
 async function init() {
@@ -50,6 +52,8 @@ async function init() {
   mountPanel(root, {
     actions: sdk?.actions ?? {},
     capabilities: sdk?.capabilities ?? {},
+    context: sdk?.context ?? {},
+    token: sdk?.token ?? '',
     storage: browserStorage(store),
     persistent,
     demoClient,

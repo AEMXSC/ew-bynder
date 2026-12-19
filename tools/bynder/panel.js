@@ -9,6 +9,9 @@ import {
 } from './model.js';
 import { blockImages, swapBlockImage } from './replace.js';
 import {
+  imageFields, imageWrites, loadRecordSchema, recordMode, selectedImageField, writeImage,
+} from './record.js';
+import {
   captureFocus, el, icon, popoverOpen, restoreFocus,
 } from './ui.js';
 import {
@@ -45,16 +48,19 @@ function wireTabKeys(tablist, current, onSelect) {
 
 export function mountPanel(root, {
   actions = {}, capabilities = {}, storage, persistent = true, demoClient = null, embedded = false,
+  context = {}, token: authorToken = '',
   live = document.getElementById('ext-live'),
 }) {
   const demo = Boolean(demoClient);
+  const record = recordMode(capabilities, actions);
   const caps = {
-    insert: typeof actions.sendHTML === 'function',
-    replace: capabilities.sendHTMLReplace === 1 && typeof actions.sendHTML === 'function',
+    record,
+    insert: !record && typeof actions.sendHTML === 'function',
+    replace: !record && capabilities.sendHTMLReplace === 1 && typeof actions.sendHTML === 'function',
     // makeDraggable uses Workspace's drag session when the host advertises dragDrop, and the
     // browser's own drag and drop on older hosts, so offer dragging whenever it exists.
-    drag: typeof actions.makeDraggable === 'function',
-    live: capabilities.liveDocument === 1 && typeof actions.subscribeLiveDocument === 'function',
+    drag: !record && typeof actions.makeDraggable === 'function',
+    live: !record && capabilities.liveDocument === 1 && typeof actions.subscribeLiveDocument === 'function',
   };
   const portal = demo ? '' : normalizePortal(storage.getSetting('portal', '') || '');
   let token = demo ? '' : String(storage.getSetting('token', '') || '');
@@ -80,6 +86,7 @@ export function mountPanel(root, {
     decorative: false,
     busy: '',
     choose: null, // { images, snap } while asking which image in a block to replace
+    record: { json: null, path: '', fields: [], pointer: '', selection: null, loading: true, error: '', conflict: null },
   };
   let searchSeq = 0;
   let debounce = null;
@@ -90,6 +97,8 @@ export function mountPanel(root, {
   let liveDoc = null; // latest live-document snapshot: { html, blockIndex }
   const disposers = { grid: [], details: [] };
   const ctx = {}; // what the views read and call; filled in below the flows
+  let schemaName;
+  let schemaSeq = 0;
 
   const announce = (text) => { if (live) live.textContent = text; };
   const toast = (text, variant) => { showToast({ text, variant }); announce(text); };
@@ -221,6 +230,7 @@ export function mountPanel(root, {
   }
 
   function insert() {
+    if (record) { placeRecord(); return; }
     const placed = placementFor(state.selected);
     if (!placed.html) { toast('This asset has no image to place.', VARIANT_ERROR); return; }
     if (!caps.insert) { standaloneToast('Insert', placed); return; }
@@ -232,6 +242,51 @@ export function mountPanel(root, {
       }
       toast(withRights('Image inserted at the cursor.', placed), placed.limitedRights ? VARIANT_WARNING : undefined);
     });
+  }
+
+  function targetField() {
+    return selectedImageField(state.record.fields, state.record.selection, state.record.pointer);
+  }
+
+  function placeRecord() {
+    const field = targetField();
+    if (!field || !state.record.json || state.record.loading || state.record.error) {
+      toast('Select an editable image field first.', VARIANT_ERROR);
+      return;
+    }
+    const placed = placementFor(state.selected);
+    if (!placed.src) { toast('This asset has no image to place.', VARIANT_ERROR); return; }
+    const writes = imageWrites(field, structuredClone(state.record.json), placed);
+    performRecordWrite({ writes, field, placed, path: state.record.path });
+  }
+
+  function performRecordWrite(job) {
+    guard('Placing', async () => {
+      const result = await writeImage(actions, job.writes, job.path);
+      if (!result.ok) {
+        if (result.error === 'conflict') {
+          state.record.conflict = { ...job, writes: result.pending, current: result.value, applied: result.applied };
+          announce('The image field changed. Review the current value before overwriting.');
+          return;
+        }
+        throw new Error(`Image placement failed (${result.error || 'no response'}). ${result.applied ? 'Some fields changed. ' : ''}Check the record before trying again.`);
+      }
+      state.record.conflict = null;
+      if (capabilities.setSelection === 1 && typeof actions.setSelection === 'function') {
+        const selected = await actions.setSelection(job.field.pointer, { path: job.path });
+        if (!selected?.ok) {
+          throw new Error(`Image placed, but the editor could not focus the field (${selected?.error || 'no response'}).`);
+        }
+      }
+      toast(withRights('Image placed as an unsaved edit. Save the record in the editor.', job.placed), job.placed.limitedRights ? VARIANT_WARNING : undefined);
+    });
+  }
+
+  function overwriteRecord() {
+    const { conflict } = state.record;
+    if (!conflict || conflict.path !== state.record.path) return;
+    const [first, ...rest] = conflict.writes;
+    performRecordWrite({ ...conflict, writes: [{ ...first, expected: conflict.current }, ...rest] });
   }
 
   /**
@@ -278,6 +333,7 @@ export function mountPanel(root, {
 
   /** Lets `node` be dragged onto the page as the asset's <img>. getData must stay synchronous. */
   function draggable(node, getPlacement, group) {
+    if (record) return;
     if (!caps.drag) {
       if (embedded) return;
       // Standalone: plain browser drag, and a toast with the HTML that would be placed.
@@ -324,6 +380,15 @@ export function mountPanel(root, {
   Object.assign(ctx, {
     state,
     caps,
+    targetField,
+    overwriteRecord,
+    cancelConflict: () => { state.record.conflict = null; render(); },
+    selectField: (pointer) => {
+      state.record.pointer = pointer;
+      state.record.selection = null;
+      state.record.conflict = null;
+      render();
+    },
     demo,
     persistent,
     standalone: !embedded,
@@ -411,6 +476,38 @@ export function mountPanel(root, {
       const blockIndex = Number.isInteger(selection?.blockIndex) ? selection.blockIndex : null;
       liveDoc = { html, blockIndex };
     });
+  }
+
+  if (record) {
+    const unsubscribe = actions.subscribeLiveData(async ({ json, path, selection }) => {
+      if (path !== state.record.path) {
+        state.record.conflict = null;
+        state.record.pointer = '';
+      }
+      Object.assign(state.record, { json, path, selection: selection?.pointer || null });
+      const name = json?.metadata?.schemaName || null;
+      if (name !== schemaName) {
+        schemaName = name;
+        schemaSeq += 1;
+        const seq = schemaSeq;
+        Object.assign(state.record, {
+          fields: [], pointer: '', conflict: null, loading: Boolean(name), error: name ? '' : 'Open a record with an image schema.',
+        });
+        render();
+        if (!name) return;
+        try {
+          const schema = await loadRecordSchema(context, authorToken, name, actions);
+          if (seq !== schemaSeq) return;
+          Object.assign(state.record, { fields: imageFields(schema), loading: false });
+        } catch (error) {
+          if (seq !== schemaSeq) return;
+          Object.assign(state.record, { loading: false, error: error.message });
+          toast(error.message, VARIANT_ERROR);
+        }
+      }
+      render();
+    });
+    window.addEventListener('pagehide', () => unsubscribe(), { once: true });
   }
 
   render();
