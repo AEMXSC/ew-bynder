@@ -43,6 +43,40 @@ the system of record: the panel only reads from it.
 
 Videos are placed as their poster image.
 
+## Structured content record mode
+
+In the SC Editor, the panel switches to record mode when the host advertises `liveData: 1`
+and `setValue: 1` and both SDK actions exist. Page mode is unchanged on canvas.
+It reads the record schema using the author's SDK context and token, including shared image
+references on `headless.adobe.net`, and discovers editable asset fields (`{ src, alt? }`)
+or string image URL fields with sibling alt text. Arrays are not supported.
+
+Select an image field in the editor, or choose its schema title in the panel when there are
+several. The details view shows the target and its current image. Search, rights warnings,
+crop and alt text work as on pages; **Place** writes the asset or the URL and alt fields as
+unsaved edits, then focuses the field. Save the record normally in the editor.
+The panel never saves, previews, publishes or uploads an asset.
+
+Each write includes the last observed value as `expected`. If the author edited a field,
+the panel shows the current and proposed values and offers **Overwrite** or **Keep current**.
+URL and alt text are separate writes: an alt conflict can leave the URL changed, which the
+panel reports. A timeout is never retried automatically.
+
+Add a row to the site's **sc-library** sheet (separate from canvas's `library`):
+
+| title | path | experience | schemas |
+|---|---|---|---|
+| Bynder assets | `https://main--ew-bynder--aemxsc.aem.page/tools/bynder/bynder.html` | | |
+
+Empty `experience` opens a tools panel; empty `schemas` offers it for every schema.
+The panel allows framing by `https://da.live`. The host extension contract is currently on
+the `sclive` branches of [da-live](https://github.com/adobe/da-live/pull/1910) and
+[da-nx](https://github.com/adobe/da-nx/pull/1174).
+The new SDK actions must also be deployed to `https://da.live/nx/utils/sdk.js` before
+record mode can run with the panel's production SDK import. The deployed SDK did not
+expose these actions when checked on December 18, 2026. Capability checks alone cannot
+add missing SDK methods.
+
 ## Try it without an account
 
 [Open the demo](https://main--ew-bynder--aemxsc.aem.page/tools/bynder/bynder.html?demo=1): twelve
@@ -147,7 +181,7 @@ tested against demo mode and a stubbed `fetch`.
 - Permanent tokens only. OAuth 2.0 login is not in v1.
 - Read-only: no uploads to Bynder, no metadata edits.
 - Videos are placed as a poster image, not an embed.
-- No Bynder field in structured content records yet.
+- No image arrays or drag and drop into record fields.
 - A timed-out insert is reported, never retried: Workspace may still have applied it.
 
 ## Roadmap
@@ -156,7 +190,6 @@ tested against demo mode and a stubbed `fetch`.
 - **Bynder's Universal Compact View** as an alternative picker, if a customer prefers Bynder's own
   login and UI (it needs a third-party script in the panel's CSP).
 - **Video embeds** beyond a poster image.
-- **A Bynder field in structured content**, once the form accepts a custom picker.
 
 ## Develop
 

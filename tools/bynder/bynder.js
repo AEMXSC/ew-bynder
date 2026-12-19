@@ -50,6 +50,8 @@ async function init() {
   mountPanel(root, {
     actions: sdk?.actions ?? {},
     capabilities: sdk?.capabilities ?? {},
+    context: sdk?.context ?? {},
+    token: sdk?.token ?? '',
     storage: browserStorage(store),
     persistent,
     demoClient,

@@ -9,6 +9,7 @@ import {
 import {
   el, icon, iconButton, picker, searchField, statusLight, toggle,
 } from './ui.js';
+import { valueAt } from './record.js';
 
 const CONNECTION = {
   none: ['neutral', 'Not connected'],
@@ -106,7 +107,7 @@ export function results(ctx) {
     el('p', { className: 'ext-section-title' },
       `${state.assets.length}${state.hasMore ? '+' : ''} assets`),
     el('ul', { className: 'ext-grid' }, state.assets.map((a) => assetCard(ctx, a))),
-    ctx.caps.drag || ctx.standalone
+    !ctx.caps.record && (ctx.caps.drag || ctx.standalone)
       ? el('p', { className: 'ext-help' }, 'Select an asset for details, or drag it onto the page.')
       : null,
     state.hasMore && el('button', {
@@ -141,10 +142,55 @@ function replaceChooser(ctx) {
     }, 'Cancel')));
 }
 
+function recordTarget(ctx) {
+  const { record } = ctx.state;
+  if (record.loading) return el('p', { role: 'status' }, 'Loading image fields…');
+  if (record.error) return note('error', record.error);
+  if (!record.fields.length) return note('info', 'This schema has no editable image fields. Image lists are not supported.');
+  const field = ctx.targetField();
+  const current = field ? valueAt(record.json, field.pointer) : null;
+  const src = safeUrl(field?.kind === 'asset' ? current?.src : current);
+  const { conflict } = record;
+  return el('div', { className: 'ext-stack' },
+    record.fields.length > 1 ? picker({
+      key: 'record-field',
+      label: 'Image field',
+      items: [{ value: '', label: 'Select an image field' }, ...record.fields.map((item) => ({ value: item.pointer, label: item.title }))],
+      value: field?.pointer || '',
+      onChange: ctx.selectField,
+    }) : null,
+    el('p', { className: 'ext-help' }, field ? `Target: ${field.title}` : 'Select an image field in the editor or above.'),
+    src ? el('div', { className: 'ext-preview' }, el('img', { src, alt: 'Current field image' })) : null,
+    conflict ? el('section', { className: 'ext-card', role: 'group', 'aria-label': 'Image field conflict' },
+      note('warn', 'The field changed since placement started. Overwrite it or keep the current value?'),
+      conflict.applied ? note('warn', 'The image URL changed, but the alt text did not. Review before saving.') : null,
+      el('p', {}, `Current: ${JSON.stringify(conflict.current) ?? '(empty)'}`),
+      el('p', {}, `Proposed: ${JSON.stringify(conflict.writes[0].value)}`),
+      el('div', { className: 'ext-actions' },
+        el('button', {
+          type: 'button',
+className: 'nx-btn-accent nx-btn-sm',
+disabled: Boolean(ctx.state.busy),
+          key: 'record-overwrite',
+onClick: ctx.overwriteRecord,
+        }, 'Overwrite'),
+        el('button', {
+          type: 'button',
+className: 'nx-action-btn nx-btn-sm',
+disabled: Boolean(ctx.state.busy),
+          key: 'record-keep',
+onClick: ctx.cancelConflict,
+        }, 'Keep current'))) : null);
+}
+
 export function detailsView(ctx) {
   const { state, caps } = ctx;
   const asset = state.selected;
   const isImage = asset.type === 'image';
+  const placementDisabled = Boolean(state.busy) || (caps.record
+    && (!ctx.targetField() || state.record.loading || Boolean(state.record.error) || Boolean(state.record.conflict)));
+  let help = caps.drag || ctx.standalone ? 'Or drag the preview onto the page.' : 'Insert places the image at the cursor.';
+  if (caps.record) help = 'Placement is an unsaved edit. Save the record in the editor.';
   const placed = ctx.placementFor(asset);
   const preview = safeUrl(asset.preview);
   const media = el('div', { className: 'ext-preview' },
@@ -179,7 +225,8 @@ export function detailsView(ctx) {
       ...metaRow('Format', asset.extension.toUpperCase()),
       ...metaRow('Tags', asset.tags.join(', '))),
     el('section', { className: 'ext-card' },
-      el('h3', {}, 'Place on the page'),
+      el('h3', {}, caps.record ? 'Place in the record' : 'Place on the page'),
+      caps.record ? recordTarget(ctx) : null,
       isImage
         ? el('div', { className: 'ext-field' },
           el('span', { className: 'ext-label', id: 'ext-crop-label' }, 'Crop'),
@@ -194,16 +241,17 @@ export function detailsView(ctx) {
         key: 'decorative', label: 'Decorative image', checked: state.decorative, onChange: (decorative) => ctx.set({ decorative }),
       }),
       el('div', { className: 'ext-actions' },
-        iconButton('add', 'Insert', {
-          key: 'insert', className: 'nx-btn-accent nx-btn-sm', disabled: Boolean(state.busy), onClick: () => ctx.insert(),
+        iconButton('add', caps.record ? 'Place' : 'Insert', {
+          key: 'insert',
+className: 'nx-btn-accent nx-btn-sm',
+          disabled: placementDisabled,
+          onClick: () => ctx.insert(),
         }),
         caps.replace && iconButton('replace', 'Replace selected image', {
           key: 'replace', className: 'nx-action-btn nx-btn-sm', disabled: Boolean(state.busy), onClick: () => ctx.replaceSelected(),
         })),
       replaceChooser(ctx),
-      el('p', { className: 'ext-help' }, caps.drag || ctx.standalone
-        ? 'Or drag the preview onto the page.'
-        : 'Insert places the image at the cursor.'),
+      el('p', { className: 'ext-help' }, help),
       el('details', { className: 'ext-html' },
         el('summary', {}, 'HTML to be placed'),
         htmlCode)));
@@ -258,6 +306,7 @@ export function settingsView(ctx) {
   const { state, caps } = ctx;
   const [variant, label] = CONNECTION[ctx.demo ? 'demo' : state.connection] ?? CONNECTION.none;
   const capsList = [
+    ['Record fields', caps.record],
     ['Insert at cursor', caps.insert],
     ['Replace selected image', caps.replace],
     ['Drag onto the page', caps.drag],
