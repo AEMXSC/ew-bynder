@@ -50,6 +50,9 @@ and `setValue: 1` and both SDK actions exist. Page mode is unchanged on canvas.
 It reads the record schema using the author's SDK context and token, including shared image
 references on `headless.adobe.net`, and discovers editable asset fields (`{ src, alt? }`)
 or string image URL fields with sibling alt text. Arrays are not supported.
+Helix 6 sites keep the schema at `.da/forms/schemas/<schemaName>.json`. Helix 5 sites keep
+it as `<schemaName>.html` with the JSON in a code block and the fields at the top level; the
+panel reads that file when the `.json` one returns 404.
 
 Select an image field in the editor, or choose its schema title in the panel when there are
 several. The details view shows the target and its current image. Search, rights warnings,
