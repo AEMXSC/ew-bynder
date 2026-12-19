@@ -10,7 +10,9 @@ import { loadSdk } from './sdk.js';
 import { browserStorage, panelStore } from './storage.js';
 import { CODE_BASE } from './ui.js';
 
-const SDK_TIMEOUT_MS = 2500;
+// Only used when framed. The structured content editor answers after loading the form and IMS,
+// measured at almost 4 s for a panel restored on reload, so allow well beyond that.
+const SDK_TIMEOUT_MS = 10000;
 const SHARED_COMPONENTS = [
   'search/search',
   'picker/picker',
