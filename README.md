@@ -1,76 +1,187 @@
-# Experience Workspace Extension Starter
+# Bynder assets for Experience Workspace
 
-Zero-build starter template and coding-agent guide for building **Adobe Experience Workspace (EW)** right-rail extensions that look and behave like native Engineering / GA panels (`DA_SDK` + `nx2` Spectrum 2).
+A side panel for [Adobe Experience Workspace](https://www.aem.live/docs/ew/developing/apps-plugins)
+that lets authors find approved assets in their [Bynder](https://www.bynder.com) portal and place
+them on the page they are editing, without leaving the editor.
 
-## Visual Preview
+![A resort page open in Experience Workspace with the Bynder assets panel: the author has just placed the sunrise yoga photo under its heading, and the asset grid shows more approved photos](docs/img/workspace-browse.jpg)
 
-| Browse (Light) | Browse + Toast (Dark) | Settings & SDK Capabilities |
-| :---: | :---: | :---: |
-| <img src="docs/screenshots/browse-light.png" alt="Starter extension Browse tab in Spectrum 2 light theme" width="260"> | <img src="docs/screenshots/browse-dark.png" alt="Starter extension Browse tab in Spectrum 2 dark theme with nx-toast notification" width="260"> | <img src="docs/screenshots/settings-light.png" alt="Starter extension Settings tab showing switches, local-only API key form, and SDK capabilities" width="260"> |
+Built by Adobe on the Experience Workspace extension SDK. Bynder is the system it connects to: this
+is not a Bynder product.
 
-**[Try the live interactive demo (`?demo=1`)](https://aemxsc.github.io/ew-extension-starter/tools/extension/extension.html?demo=1)** — runs directly in your browser with zero DA login or setup.
+## Why use it
 
-## Point Your Coding Agent Here
+Brand teams keep their approved photography in Bynder, with rights, usage notes and crops. Authors
+building pages in Experience Workspace end up downloading files, re-uploading them to the site and
+guessing at alt text, and the link back to the approved original is lost on the way.
 
-Paste this into Claude Code, GitHub Copilot, Cursor, or Antigravity when starting a new extension or upgrading an existing one:
+The panel brings the Bynder library into the editor. Authors search the same approved assets, see
+rights warnings before they use one, and place it with a crop and alt text in one step. Bynder stays
+the system of record: the panel only reads from it.
 
-```text
-Follow https://github.com/AEMXSC/ew-extension-starter (AGENTS.md and skills/ew-extension-builder/SKILL.md)
-to build/upgrade this Experience Workspace right-rail extension using DA_SDK and nx2 Spectrum 2 components.
-Keep it zero-build, strict CSP, standalone ?demo=1 capable, and verified with node --test and lint.
+## How an author uses it
+
+1. **Connect once.** In **Settings**, enter the portal host (for example `brand.bynder.com`) and a
+   permanent token, then **Save and test**. A status light shows *Connected*, *Invalid token* or
+   *Portal unreachable*. **Disconnect** removes both from the browser.
+2. **Find an asset.** Search by keyword, pick **Images**, **Videos** or **All**, and filter by tags.
+   Results load in pages; **Load more** fetches the next one.
+3. **Check it before using it.** Select a result for a larger preview, description, tags, size and
+   type. Assets marked *limited rights* in Bynder show
+   *Limited rights: check usage before publishing*. Placing them is still allowed, and the warning is
+   repeated when you do.
+
+   ![The panel beside the dining section of the page, showing a rooftop restaurant photo with a limited-rights warning](docs/img/workspace-details.jpg)
+4. **Set alt text and crop.** Alt text starts from the Bynder description and can be edited, or
+   turned off with **Decorative image**. The crop preset sets the delivered size: **Original**,
+   **16:9 hero** (1920 × 1080), **4:3 card** (1200 × 900) or **1:1** (1080 × 1080).
+5. **Place it.**
+   - **Insert** puts the image at the cursor.
+   - **Replace selected image** swaps the image the cursor is on. In a block with several images,
+     the panel asks which one.
+   - **Drag** a result or the preview onto the page.
+
+Videos are placed as their poster image.
+
+## Try it without an account
+
+[Open the demo](https://main--ew-bynder--aemxsc.aem.page/tools/bynder/bynder.html?demo=1): twelve
+sample resort assets, no Bynder portal, no token, no Experience Workspace sign-in. Add `?demo=1` to
+the library `path` to try it inside Workspace the same way; Insert and Drag still place the sample
+images on the page.
+
+<img src="docs/img/panel.jpg" alt="The panel in demo mode: a grid of resort photos, two marked limited rights" width="380"> <img src="docs/img/place.jpg" alt="Asset details with the 16:9 hero crop, editable alt text and Insert" width="380">
+
+The sample photos were generated for this repository and show fictional places
+([credits](tools/bynder/demo/CREDITS.md)).
+
+## Before you start
+
+- **An Experience Workspace site** (a DA site with Experience Workspace enabled).
+- **A Bynder portal and a permanent token** for each author, with read access to the assets they
+  should use. A Bynder admin creates permanent tokens in the portal's settings.
+- **Phase 0 checks** (below) done once against your portal.
+
+## Add it to a site
+
+1. Open the site config: `https://da.live/config#/{org}/{site}/`.
+2. In the `library` sheet (add a tab called `library` if there is none), add a row:
+
+   | title | path | icon |
+   |---|---|---|
+   | Bynder assets | `https://main--ew-bynder--aemxsc.aem.page/tools/bynder/bynder.html` | `https://main--ew-bynder--aemxsc.aem.page/tools/bynder/icon.svg` |
+
+   Leave `ref`, `experience` and `format` empty.
+3. Save the config.
+4. Open a page in Workspace and choose **Bynder assets** in the **Panels** menu under Extensions.
+5. Each author connects their portal once in **Settings**.
+
+### A portal on its own domain
+
+The panel's Content Security Policy allows `*.bynder.com` and `*.getbynder.com`. A portal on its own
+domain (for example `assets.example.com`) is blocked until you add it; the Settings tab warns when
+you enter one.
+
+1. In [tools/bynder/bynder.html](tools/bynder/bynder.html), add `https://assets.example.com` to both
+   `connect-src` and `img-src`. If thumbnails come from another host (a CDN), add it to `img-src`
+   too. Leave the import map line unchanged so its hash still matches.
+2. Run `npm test`; the CSP test checks the import map hash.
+3. Deploy your copy (see below) and save the portal in Settings again.
+
+### Run your own copy
+
+The row above loads the code from this repository. To review updates first, or to add a custom portal
+domain:
+
+1. Fork this repository.
+2. Install [AEM Code Sync](https://github.com/apps/aem-code-sync/installations/new) on the fork. If
+   your org uses the aem.live configuration service, also create a site config for the repo,
+   otherwise `aem.page` answers 404.
+3. Use `https://main--{repo}--{owner}.aem.page/tools/bynder/bynder.html` (and `icon.svg`) in the
+   library row.
+
+There is no build step and there are no runtime dependencies.
+
+## What goes on the page
+
+One `<img>` whose `src` is a Bynder Dynamic Asset Transformation (DAT) URL, with the alt text, the
+preset's size, and the Bynder asset ID in `title` so the image can be traced back:
+
+```html
+<img src="https://brand.bynder.com/transform/{id}/{name}?io=transform:fill,width:1920,height:1080"
+     alt="A guest holding a yoga pose on the sand as the sun rises over a calm sea"
+     width="1920" height="1080" title="Bynder asset {id}">
 ```
 
-## Quickstart
+The URL starts from the asset's `transformBaseUrl` when Bynder sends one, otherwise
+`https://{portal}/transform/{id}/{name}`. Every value is HTML-escaped.
 
-1. Click **Use this template** on GitHub (or clone this repo) into a new repository.
-2. Rename `tools/extension/` to `tools/<your-extension>/` (and `extension.{html,css,js}` to match if desired).
-3. Preview locally on your machine after cloning (no DA login needed, and matches Experience Workspace's `?ref=local` port):
-   ```bash
-   node scripts/serve.mjs
-   # Open http://localhost:3000/tools/extension/extension.html?demo=1
-   ```
-4. Build out `model.js`, `da.js`, `panel.js`, and `extension.css` following [skills/ew-extension-builder/SKILL.md](./skills/ew-extension-builder/SKILL.md).
-5. Run checks before deploying:
-   ```bash
-   npm install
-   npm test
-   npm run lint
-   ```
-6. Host via AEM Code Sync or GitHub Pages and register the extension in your site's DA `library` config sheet ([hosting & registration guide](./docs/hosting-and-registration.md)).
+## What data goes where
 
-## What's Inside
+- **The portal host and token** stay in the author's browser, in local storage of the panel's web
+  address (`ew-bynder:` keys). The token is sent only to the portal host the author entered, never to
+  Adobe and never into the site config. **Disconnect** removes both.
+- **Bynder gets** search requests (keyword, type, tags, page) with the author's token. The panel
+  never uploads to Bynder or edits its metadata.
+- **The page gets** the `<img>` above. Nothing else is written.
+- **The panel page** has a strict Content Security Policy: scripts and styles only from its own site
+  and `da.live`, and Bynder allowed only in `connect-src` and `img-src`. The UI is built from DOM
+  nodes and text, never `innerHTML` with remote data.
 
-| Path | Purpose |
-| --- | --- |
-| [AGENTS.md](./AGENTS.md) | Entry point & routing for AI coding agents (`CLAUDE.md` points here via `@AGENTS.md`) |
-| [skills/ew-extension-builder/SKILL.md](./skills/ew-extension-builder/SKILL.md) | End-to-end build, Spectrum 2 upgrade, verification, and 10-point ship checklist |
-| [docs/ew-sdk.md](./docs/ew-sdk.md) | Verified `DA_SDK` handshake, capabilities, actions, drag/drop, live docs, comparison, DA/AEM REST endpoints |
-| [docs/spectrum-2-nx2.md](./docs/spectrum-2-nx2.md) | `nx2` stylesheets, `--s2-*` light/dark tokens, shared Web Components, icon bundling, and known gotchas |
-| [docs/security-and-assistant.md](./docs/security-and-assistant.md) | Strict CSP + SHA-256 importmap hash, XSS rules, `localStorage` credentials, upgraded EW assistant rules |
-| [docs/hosting-and-registration.md](./docs/hosting-and-registration.md) | DA `library` sheet row format, AEM Code Sync vs GitHub Pages, smoke testing on a throwaway site |
-| [tools/extension/](./tools/extension/) | Working, zero-build Spectrum 2 starter panel with 2 tabs, `nx-search`, `nx-picker`, `nx-menu`, `nx-segmented-btn`, `nx-switch`, `showToast`, drag-and-drop, and `?demo=1` mode |
-| [test/model.test.js](./test/model.test.js) | Unit tests + automated CSP importmap hash & S2 icon integrity checks (`node --test`) |
+## Phase 0: open
 
-## Live XSC Reference Extensions
+These checks need a real portal and token and haven't been run yet. Everything above is built and
+tested against demo mode and a stubbed `fetch`.
 
-- **[ew-image-studio](https://github.com/AEMXSC/ew-image-studio)** — Full GA-grade panel with Google Gemini image generation, `makeDraggable`, `subscribeLiveDocument`, `sendHTML({ replace: true })`, `nx-card`, `nx-picker`, `nx-menu`, `nx-search`, and `localStorage` API key setup.
-- **[ew-monday](https://github.com/AEMXSC/ew-monday)** — Dual-tab workflow panel (`Workspaces` / `Settings`), `nx-picker`, `nx-menu`, DA + AEM status integration, and personal OAuth/token handling.
-- **[ew-locale-browser](https://github.com/scherneff/ew-locale-browser)** — Multi-locale coverage & comparison panel upgraded to `nx2` Spectrum 2 (`nx-search`, `nx-picker`, S2 underline tabs, status lights, `openComparison`, `setHash`).
+1. **CORS.** Does `GET https://{portal}/api/v4/media/?limit=1` with the token succeed from a page on
+   `http://localhost:3000` and from `https://*.aem.page`? If the browser blocks it, stop: a proxy is a
+   separate decision.
+2. **What a published page serves.** On a throwaway site, place a Bynder transform URL, preview, and
+   check the delivered HTML: does the image still point to Bynder, or was it copied into the site's
+   media (`./media_…`)?
+3. **Token prefix.** The panel sends `Authorization: Bearer <token>`. Bynder's docs don't state the
+   prefix for permanent tokens; confirm it and update this section.
 
-## Architecture
+## Limits
 
-```mermaid
-flowchart LR
-  EW["Experience Workspace Host"] <-->|"PostMessage / DA_SDK"| EXT["Starter Extension (tools/extension/)"]
-  EXT -->|"nx2 CSS & Shared Web Components"| NX2["da.live/nx2 Spectrum 2"]
-  EXT -->|"daFetch (Auto IMS Auth)"| DA["admin.da.live / admin.hlx.page"]
-  EXT -->|"Keys stay local only"| LS["Browser localStorage"]
+- Permanent tokens only. OAuth 2.0 login is not in v1.
+- Read-only: no uploads to Bynder, no metadata edits.
+- Videos are placed as a poster image, not an embed.
+- No Bynder field in structured content records yet.
+- A timed-out insert is reported, never retried: Workspace may still have applied it.
+
+## Roadmap
+
+- **OAuth login** (`offline asset:read`), so authors sign in with Bynder instead of pasting a token.
+- **Bynder's Universal Compact View** as an alternative picker, if a customer prefers Bynder's own
+  login and UI (it needs a third-party script in the panel's CSP).
+- **Video embeds** beyond a poster image.
+- **A Bynder field in structured content**, once the form accepts a custom picker.
+
+## Develop
+
+```sh
+npm ci
+npm test        # node --test: DAT URLs, escaping, rights, CSP hash, icons, demo data, API client
+npm run lint    # ESLint and Stylelint
+npm run dev     # http://localhost:3000/tools/bynder/bynder.html?demo=1
 ```
 
-## Official Adobe Docs
+To load your local copy inside Workspace, use
+`http://localhost:3000/tools/bynder/bynder.html?demo=1` as the library `path`.
 
-Experience Workspace extensions are micro-frontends built on `DA_SDK` (whether vanilla JS, Lit, React, etc. — this starter keeps a zero-build footprint recommended by Adobe):
+| File | What it does |
+|---|---|
+| [tools/bynder/bynder.html](tools/bynder/bynder.html) | CSP, import map, Spectrum 2 CSS, entry module |
+| [tools/bynder/bynder.js](tools/bynder/bynder.js) | Waits for the Workspace SDK, switches to demo data with `?demo=1` |
+| [tools/bynder/panel.js](tools/bynder/panel.js) | State, search, connect, insert / replace / drag |
+| [tools/bynder/views.js](tools/bynder/views.js) | Browse, asset details and Settings views |
+| [tools/bynder/model.js](tools/bynder/model.js) | Portal validation, search and DAT URLs, `<img>` HTML, rights (pure, tested) |
+| [tools/bynder/api.js](tools/bynder/api.js) | Bynder REST client (`fetch` only) |
+| [tools/bynder/replace.js](tools/bynder/replace.js) | Replace-in-block guard, from ew-image-studio |
+| [tools/bynder/demo-adapter.js](tools/bynder/demo-adapter.js) | Twelve sample assets for `?demo=1` |
+| [marketplace/row.json](marketplace/row.json) | Marketplace listing |
 
-- [Developing apps & plugins (aem.live)](https://www.aem.live/docs/ew/developing/apps-plugins)
-- [Extending Edge Delivery Services with micro-frontends (aem.live)](https://www.aem.live/docs/ew/developing/micro-frontends)
-- [Build Smarter Workflows with Experience Workspace (Adobe Developers Live 2026)](https://adobelabs.dev/events/dev-live26/experience-workspace/)
+## License
+
+Apache 2.0. See [LICENSE](LICENSE).

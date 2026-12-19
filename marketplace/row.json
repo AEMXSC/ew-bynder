@@ -1,0 +1,13 @@
+{
+  "Title": "Bynder assets",
+  "Description": "Find approved assets in your Bynder portal and place them on the page you're editing, without leaving the editor: search by keyword, type and tag, check limited-rights warnings, set alt text and a crop preset, then insert, replace the selected image or drag. Bynder stays the system of record; the panel only reads from it. Built by Adobe on the Experience Workspace extension SDK.",
+  "Category": "Extension",
+  "Doc Url": "https://github.com/AEMXSC/ew-bynder#readme",
+  "Try Url": "https://main--ew-bynder--aemxsc.aem.page/tools/bynder/bynder.html?demo=1",
+  "Status": "Early Access",
+  "Owner": "Courtney Remekie",
+  "Type": "Plugin",
+  "Logo": "https://main--ew-bynder--aemxsc.aem.page/tools/bynder/icon.svg",
+  "Image": "https://main--ew-bynder--aemxsc.aem.page/marketplace/card.png",
+  "Date": "2026-12-16"
+}

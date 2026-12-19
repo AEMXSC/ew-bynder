@@ -24,7 +24,7 @@ Always ship a strict `<meta http-equiv="Content-Security-Policy">` in your exten
 
 Never pass user input, DA document titles, query strings, or remote API responses into `innerHTML`, `insertAdjacentHTML`, or `document.write`:
 
-- Build UI with `document.createElement` + `document.createTextNode` (e.g., `el()` in `tools/extension/ui.js`).
+- Build UI with `document.createElement` + `document.createTextNode` (e.g., `el()` in `tools/bynder/ui.js`).
 - Validate every dynamic `href` or `src` through `safeUrl()` (`http:` / `https:` only — reject `javascript:` and `data:` links).
 - Open external URLs with `target="_blank"` and `rel="noopener noreferrer"`.
 - If constructing HTML strings for `actions.sendHTML()` or DA `source` saves, escape every interpolated value (`escapeHtml()`).
@@ -32,7 +32,7 @@ Never pass user input, DA document titles, query strings, or remote API response
 ## 3. Secrets & Credentials
 
 - **Never put API keys, bearer tokens, or `Authorization` headers into DA config sheets** (`config.json`, `mcp-servers`, `library`, or page metadata). Anyone with DA read access on the site can read config sheets, and the upgraded EW assistant ignores custom `Authorization` headers in `mcp-servers`.
-- **Store external service keys in browser `localStorage`**, scoped by an extension prefix (see `tools/extension/storage.js`), with a graceful `memoryStore()` fallback when third-party storage is blocked and an explicit **Sign out / Clear key** action in `Settings`.
+- **Store external service keys in browser `localStorage`**, scoped by an extension prefix (see `tools/bynder/storage.js`), with a graceful `memoryStore()` fallback when third-party storage is blocked and an explicit **Sign out / Clear key** action in `Settings`.
 - **Use `daFetch` for Adobe calls:** Do not prompt authors for IMS tokens when inside Experience Workspace (`daFetch` handles `Authorization` and `x-content-source-authorization`).
 
 ## 4. Upgraded Experience Workspace Assistant Rules (CMA)
