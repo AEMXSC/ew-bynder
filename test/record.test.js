@@ -83,6 +83,25 @@ properties: { data: { properties: {
       ok: false, status: 403,
     })), /403/);
   });
+
+  it('falls back to the Helix 5 .html schema only when the .json one is missing', async () => {
+    const legacy = JSON.stringify({ title: 'Roast', type: 'object', properties: pair })
+      .replace('Image alt text', 'Image &lt;alt&gt; text');
+    const html = `<body><main><div><pre><code>${legacy.replaceAll('"', '&quot;')}</code></pre></div></main></body>`;
+    const urls = [];
+    const schema = await loadRecordSchema({ org: 'example', site: 'site' }, '', 'roast', {
+      daFetch: async (url) => {
+        urls.push(url);
+        return url.endsWith('.json') ? { ok: false, status: 404 } : { ok: true, text: async () => html };
+      },
+    });
+    assert.deepEqual(urls.map((url) => url.split('/').pop()), ['roast.json', 'roast.html']);
+    assert.equal(schema.properties.imageAlt.title, 'Image <alt> text');
+    assert.deepEqual(imageFields(schema).map((field) => field.altPointer), ['/data/imageAlt']);
+    await assert.rejects(loadRecordSchema({ org: 'example', site: 'site' }, '', 'roast', {
+      daFetch: async (url) => (url.endsWith('.json') ? { ok: false, status: 404 } : { ok: true, text: async () => '<p>none</p>' }),
+    }), /invalid/);
+  });
 });
 
 describe('guarded record placement', () => {

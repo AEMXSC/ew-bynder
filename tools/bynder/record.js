@@ -52,6 +52,25 @@ export function selectedImageField(fields, pointer, fallback = '') {
     || (fields.length === 1 ? fields[0] : null);
 }
 
+const ENTITIES = {
+  amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0',
+};
+
+/** Helix 5 sites keep a schema as an HTML document with the JSON in its first <code>. */
+export function schemaFromHtml(html) {
+  const code = /<code[^>]*>([\s\S]*?)<\/code>/i.exec(String(html))?.[1];
+  if (code === undefined) throw new Error('The record schema is invalid.');
+  const text = code.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, name) => {
+    if (name[0] !== '#') return ENTITIES[name.toLowerCase()] ?? match;
+    return String.fromCodePoint(name[1].toLowerCase() === 'x' ? parseInt(name.slice(2), 16) : Number(name.slice(1)));
+  });
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error('The record schema is invalid.');
+  }
+}
+
 export async function loadRecordSchema(context, token, schemaName, actions, fetchImpl = fetch) {
   const site = context.site || context.repo;
   if (!context.org || !site || !schemaName || /[/\\]/.test(schemaName)) {
@@ -62,12 +81,25 @@ export async function loadRecordSchema(context, token, schemaName, actions, fetc
     const response = typeof actions.daFetch === 'function'
       ? await actions.daFetch(url)
       : await fetchImpl(url, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
-    if (!response.ok) throw new Error(`Could not read the record schema (${response.status}).`);
-    return response.json();
+    if (!response.ok) {
+      const error = new Error(`Could not read the record schema (${response.status}).`);
+      error.status = response.status;
+      throw error;
+    }
+    return url.endsWith('.html') ? schemaFromHtml(await response.text()) : response.json();
   };
   const documents = new Map();
-  const rootUrl = `${base}${encodeURIComponent(schemaName)}.json`;
-  const root = await read(rootUrl);
+  let rootUrl = `${base}${encodeURIComponent(schemaName)}.json`;
+  let root;
+  let legacy = false;
+  try {
+    root = await read(rootUrl);
+  } catch (error) {
+    if (error.status !== 404) throw error;
+    rootUrl = `${base}${encodeURIComponent(schemaName)}.html`;
+    root = await read(rootUrl);
+    legacy = true;
+  }
   documents.set(rootUrl, root);
   async function resolve(node, url, trail = []) {
     if (!node || typeof node !== 'object') return node;
@@ -101,7 +133,8 @@ export async function loadRecordSchema(context, token, schemaName, actions, fetc
     }
     return resolved;
   }
-  return resolve(root.properties?.data || root, rootUrl);
+  // A Helix 5 schema describes the data fields at its top level, without metadata and data.
+  return resolve(legacy ? root : root.properties?.data || root, rootUrl);
 }
 
 export function imageWrites(field, json, placed) {
