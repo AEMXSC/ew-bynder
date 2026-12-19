@@ -3,6 +3,16 @@ import assert from 'node:assert/strict';
 import {
   imageFields, imageWrites, loadRecordSchema, recordMode, selectedImageField, writeImage,
 } from '../tools/bynder/record.js';
+import { SDK_URL, sdkUrl } from '../tools/bynder/sdk.js';
+
+describe('SDK source', () => {
+  it('loads the da-nx branch SDK only for an allowed ?nx= branch', () => {
+    assert.equal(sdkUrl(''), SDK_URL);
+    assert.equal(sdkUrl('?nx=sclive'), 'https://sclive--da-nx--adobe.aem.live/nx/utils/sdk.js');
+    assert.equal(sdkUrl('?nx=evil.example.com%2F'), SDK_URL);
+    assert.equal(sdkUrl('?nx=other'), SDK_URL);
+  });
+});
 
 const image = {
   type: 'object', title: 'Hero image', properties: { src: { type: 'string' }, alt: { type: 'string' } },

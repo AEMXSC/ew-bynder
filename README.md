@@ -73,9 +73,10 @@ The panel allows framing by `https://da.live`. The host extension contract is cu
 the `sclive` branches of [da-live](https://github.com/adobe/da-live/pull/1910) and
 [da-nx](https://github.com/adobe/da-nx/pull/1174).
 The new SDK actions must also be deployed to `https://da.live/nx/utils/sdk.js` before
-record mode can run with the panel's production SDK import. The deployed SDK did not
-expose these actions when checked on December 18, 2026. Capability checks alone cannot
-add missing SDK methods.
+record mode can run with the default SDK. The deployed SDK did not expose these actions
+when checked on December 18, 2026. Until it does, add `?nx=sclive` to the panel URL in the
+`sc-library` row; the panel then loads the SDK from the da-nx `sclive` branch, like the
+editor's own Kiosk Preview extension. The CSP allows only that branch host.
 
 ## Try it without an account
 
